@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Queue Registration & Dashboard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .app-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .top-cards {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      flex: 1;
+      min-width: 320px;
+    }
+
+    .table-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    h2 {
+      color: #333;
+      text-align: center;
+    }
+
+    .table-card-header h2 {
+      text-align: left;
+      margin-bottom: 0;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #555;
+    }
+
+    input {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #0066ff;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #0066ff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: #0052cc;
+    }
+
+    .btn-success {
+      background-color: #10b981;
+    }
+
+    .btn-success:hover {
+      background-color: #059669;
+    }
+
+    .btn-secondary {
+      background-color: #e0e6ed;
+      color: #333;
+      margin-top: 8px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #d0d7de;
+    }
+
+    .btn-export {
+      width: auto;
+      margin-top: 0;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      background-color: #059669;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-export:hover {
+      background-color: #047857;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Ticket Display */
+    .ticket {
+      text-align: center;
+      border: 2px dashed #0066ff;
+      padding: 20px;
+      border-radius: 8px;
+      background-color: #f0f7ff;
+    }
+
+    .queue-label {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    .queue-number {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #0066ff;
+      margin: 5px 0 10px 0;
+    }
+
+    .ticket-details {
+      text-align: left;
+      border-top: 1px solid #ddd;
+      padding-top: 10px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .ticket-details p {
+      margin-bottom: 5px;
+    }
+
+    /* Dashboard Styles */
+    .now-serving-box {
+      background: #ecfdf5;
+      border: 2px solid #10b981;
+      border-radius: 8px;
+      padding: 15px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .now-serving-number {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #059669;
+    }
+
+    .metrics-grid {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .metric-card {
+      flex: 1;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .metric-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: #64748b;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* Table Styles */
+    .table-container {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-waiting {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+
+    .badge-serving {
+      background-color: #d1fae5;
+      color: #059669;
+    }
+
+    .badge-completed {
+      background-color: #e2e8f0;
+      color: #64748b;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #94a3b8;
+      padding: 20px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    
+    <!-- Top Section: Registration + Dashboard -->
+    <div class="top-cards">
+      
+      <!-- Card 1: Registration Form -->
+      <div class="card">
+        <h2>ลงทะเบียนคิว</h2>
+        
+        <form id="registrationForm">
+          <div class="form-group">
+            <label for="fullName">ชื่อ - นามสกุล</label>
+            <input type="text" id="fullName" required placeholder="สมชาย ใจดี">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="regDate">วันที่</label>
+              <input type="date" id="regDate" required>
+            </div>
+
+            <div class="form-group">
+              <label for="regTime">เวลา</label>
+              <input type="time" id="regTime" required>
+            </div>
+          </div>
+
+          <button type="submit">กดรับคิว</button>
+        </form>
+
+        <!-- Ticket Result -->
+        <div id="ticketResult" class="ticket hidden">
+          <h3>ลงทะเบียนสำเร็จ!</h3>
+          <p class="queue-label">หมายเลขคิวของคุณ</p>
+          <div id="queueNumber" class="queue-number">Q-000</div>
+          
+          <div class="ticket-details">
+            <p><strong>ชื่อ:</strong> <span id="displayName"></span></p>
+            <p><strong>วันที่:</strong> <span id="displayDate"></span></p>
+            <p><strong>เวลา:</strong> <span id="displayTime"></span></p>
+          </div>
+          
+          <button id="resetBtn">ลงทะเบียนเพิ่ม</button>
+        </div>
+      </div>
+
+      <!-- Card 2: Live Waiting Queue Dashboard -->
+      <div class="card">
+        <h2>สถานะคิวปัจจุบัน</h2>
+
+        <div class="now-serving-box">
+          <div class="queue-label">กำลังรับบริการ</div>
+          <div id="nowServing" class="now-serving-number">---</div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div id="totalWaiting" class="metric-value">0</div>
+            <div class="metric-label">คิวรอรับบริการ</div>
+          </div>
+          <div class="metric-card">
+            <div id="totalRegistered" class="metric-value">0</div>
+            <div class="metric-label">คิวทั้งหมด</div>
+          </div>
+        </div>
+
+        <button id="nextBtn" class="btn-success">เรียกคิวถัดไป</button>
+        <button id="clearQueueBtn" class="btn-secondary">รีเซ็ตระบบคิวทั้งหมด</button>
+      </div>
+
+    </div>
+
+    <!-- Bottom Section: Queue List Table with CSV Download -->
+    <div class="card">
+      <div class="table-card-header">
+        <h2>รายการคิวทั้งหมด</h2>
+        <button id="exportCsvBtn" class="btn-export">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+          </svg>
+          Export CSV ไปยัง OneDrive
+        </button>
+      </div>
+      
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>หมายเลขคิว</th>
+              <th>ชื่อ - นามสกุล</th>
+              <th>วันที่</th>
+              <th>เวลา</th>
+              <th>สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="queueTableBody">
+            <!-- Dynamic rows rendered here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // LocalStorage Persistent State
+    let lastIssued = parseInt(localStorage.getItem('lastQueueNumber')) || 0;
+    let currentServing = parseInt(localStorage.getItem('currentServing')) || 0;
+    let queueList = JSON.parse(localStorage.getItem('queueList')) || [];
+
+    const form = document.getElementById('registrationForm');
+    const ticketResult = document.getElementById('ticketResult');
+    const resetBtn = document.getElementById('resetBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const clearQueueBtn = document.getElementById('clearQueueBtn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const queueTableBody = document.getElementById('queueTableBody');
+
+    // Default date input to today
+    document.getElementById('regDate').valueAsDate = new Date();
+
+    // Helpers
+    function formatTimeToAMPM(timeString) {
+      const [hours, minutes] = timeString.split(':');
+      let hour = parseInt(hours, 10);
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      hour = hour % 12;
+      hour = hour ? hour : 12;
+      return `${hour}:${minutes} ${ampm}`;
+    }
+
+    function formatQueueNumber(num) {
+      return num > 0 ? `Q-${String(num).padStart(3, '0')}` : '---';
+    }
+
+    function getStatusLabel(id) {
+      if (id < currentServing) return 'Completed';
+      if (id === currentServing) return 'Serving';
+      return 'Waiting';
+    }
+
+    // Render Table & Metrics
+    function renderApp() {
+      // 1. Update Metrics
+      const waiting = Math.max(0, lastIssued - currentServing);
+      document.getElementById('nowServing').textContent = formatQueueNumber(currentServing);
+      document.getElementById('totalWaiting').textContent = waiting;
+      document.getElementById('totalRegistered').textContent = lastIssued;
+
+      // 2. Render Table Rows
+      queueTableBody.innerHTML = '';
+
+      if (queueList.length === 0) {
+        queueTableBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty-state">ยังไม่มีข้อมูลคิวในระบบ</td>
+          </tr>
+        `;
+        return;
+      }
+
+      // Render items in reverse chronological order (newest first)
+      [...queueList].reverse().forEach(item => {
+        let statusBadge = '';
+        const status = getStatusLabel(item.id);
+        
+        if (status === 'Completed') {
+          statusBadge = `<span class="badge badge-completed">รับบริการแล้ว</span>`;
+        } else if (status === 'Serving') {
+          statusBadge = `<span class="badge badge-serving">กำลังรับบริการ</span>`;
+        } else {
+          statusBadge = `<span class="badge badge-waiting">กำลังรอคิว</span>`;
+        }
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td><strong>${item.queueNo}</strong></td>
+          <td>${item.name}</td>
+          <td>${item.date}</td>
+          <td>${item.time}</td>
+          <td>${statusBadge}</td>
+        `;
+        queueTableBody.appendChild(row);
+      });
+    }
+
+    // Submit Registration
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('fullName').value;
+      const date = document.getElementById('regDate').value;
+      const timeInput = document.getElementById('regTime').value;
+      const formattedTime = formatTimeToAMPM(timeInput);
+
+      lastIssued++;
+      const queueNoStr = formatQueueNumber(lastIssued);
+
+      // Save record to list
+      const record = {
+        id: lastIssued,
+        queueNo: queueNoStr,
+        name: name,
+        date: date,
+        time: formattedTime
+      };
+
+      queueList.push(record);
+
+      // Persist state
+      localStorage.setItem('lastQueueNumber', lastIssued);
+      localStorage.setItem('queueList', JSON.stringify(queueList));
+
+      // Show ticket display
+      document.getElementById('queueNumber').textContent = queueNoStr;
+      document.getElementById('displayName').textContent = name;
+      document.getElementById('displayDate').textContent = date;
+      document.getElementById('displayTime').textContent = formattedTime;
+
+      form.classList.add('hidden');
+      ticketResult.classList.remove('hidden');
+
+      renderApp();
+    });
+
+    // Reset Form for another entry
+    resetBtn.addEventListener('click', function() {
+      form.reset();
+      document.getElementById('regDate').valueAsDate = new Date();
+      ticketResult.classList.add('hidden');
+      form.classList.remove('hidden');
+    });
+
+    // Call Next Ticket
+    nextBtn.addEventListener('click', function() {
+      if (currentServing < lastIssued) {
+        currentServing++;
+        localStorage.setItem('currentServing', currentServing);
+        renderApp();
+      } else {
+        alert("ไม่มีคิวที่กำลังรออยู่ในขณะนี้!");
+      }
+    });
+
+    // Master Reset
+    clearQueueBtn.addEventListener('click', function() {
+      if (confirm("คุณต้องการล้างข้อมูลคิวและเริ่มต้นนับใหม่ใช่หรือไม่?")) {
+        lastIssued = 0;
+        currentServing = 0;
+        queueList = [];
+        localStorage.setItem('lastQueueNumber', 0);
+        localStorage.setItem('currentServing', 0);
+        localStorage.setItem('queueList', JSON.stringify([]));
+        renderApp();
+      }
+    });
+
+    // Export Table to CSV function
+    exportCsvBtn.addEventListener('click', function() {
+      if (queueList.length === 0) {
+        alert("ไม่มีข้อมูลสำหรับส่งออก");
+        return;
+      }
+
+      // Prepare CSV header and rows
+      const headers = ["หมายเลขคิว", "ชื่อ-นามสกุล", "วันที่", "เวลา", "สถานะ"];
+      const rows = queueList.map(item => [
+        `"${item.queueNo}"`,
+        `"${item.name.replace(/"/g, '""')}"`,
+        `"${item.date}"`,
+        `"${item.time}"`,
+        `"${getStatusLabel(item.id)}"`
+      ]);
+
+      const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+
+      // Create downloadable Blob with UTF-8 BOM for Thai language support in Excel
+      const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      
+      const today = new Date().toISOString().split('T')[0];
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `Queue_Submissions_${today}.csv`);
+      document.body.appendChild(link);
+      
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+
+    // Initial Load
+    renderApp();
+  </script>
+</body>
+</html>
